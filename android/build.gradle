@@ -23,7 +23,7 @@ allprojects {
 
 apply plugin: "com.android.library"
 
-def nosmaiSdkVersion = "3.0.8-beta.1"
+def nosmaiSdkVersion = "3.0.8-beta.2"
 apply plugin: "kotlin-android"
 
 android {

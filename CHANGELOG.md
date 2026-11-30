@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.3-beta.2
+
+- Updated the Android and iOS SDKs to `3.0.8-beta.2`.
+- Android fixes a network start-up crash, reduces pauses when first applying beauty presets or makeup, and fixes black preview frames while waiting for the next camera frame.
+- Android improves low-end YUV streaming performance, releases processing when a filter is removed, and fixes package effects that use face-reshape brushes.
+- On low-end Android devices, the SDK runs one external package at a time and automatically selects a lighter background mode.
+- Package effects on Android and iOS now match Nosmai Studio more closely. iOS also improves beauty, sharpening and hair colour consistency with Android.
+- Both platforms use the updated license and Cloud Filter services.
+
 ## 2.0.3-beta.1
 
 - Pin the Android and iOS native SDKs to `3.0.8-beta.1` for integration testing.

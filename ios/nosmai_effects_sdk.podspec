@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'nosmai_effects_sdk'
-  s.version          = '2.0.3-beta.1'
+  s.version          = '2.0.3-beta.2'
   s.summary          = 'Official Flutter plugin for Nosmai real-time AR, beauty effects, and camera games.'
   s.description      = <<-DESC
     Nosmai Effects SDK applies real-time AR effects, beauty filters, backgrounds,
@@ -15,7 +15,7 @@ Pod::Spec.new do |s|
   s.author           = { 'Nosmai' => 'admin@nosmai.com' }
   s.source           = { :git => 'https://github.com/nosmai/nosmai_effects_sdk_flutter.git', :tag => "v#{s.version}" }
   s.dependency 'Flutter'
-  native_version = '3.0.8-beta.1'
+  native_version = '3.0.8-beta.2'
   # A leftover development framework must not shadow the pinned native SDK.
   local_info = File.expand_path('Framework/nosmai.framework/Info.plist', __dir__)
   if File.file?(local_info)

@@ -44,7 +44,7 @@ target 'Runner' do
     if ENV['NOSMAI_SDK_LOCAL_PODSPEC_DIR']
       pod 'NosmaiCameraSDK', :path => ENV['NOSMAI_SDK_LOCAL_PODSPEC_DIR']
     else
-      pod 'NosmaiCameraSDK', :podspec => 'https://cdn.cocoapods.org/Specs/0/a/b/NosmaiCameraSDK/3.0.8-beta.1/NosmaiCameraSDK.podspec.json'
+      pod 'NosmaiCameraSDK', :podspec => 'https://cdn.cocoapods.org/Specs/0/a/b/NosmaiCameraSDK/3.0.8-beta.2/NosmaiCameraSDK.podspec.json'
     end
   end
 

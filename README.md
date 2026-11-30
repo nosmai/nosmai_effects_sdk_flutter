@@ -8,14 +8,14 @@ applications through one SDK for Android and iOS.
 
 ## Installation
 
-Add Flutter beta `2.0.3-beta.1` to your app's `pubspec.yaml`.
+Add Flutter beta `2.0.3-beta.2` to your app's `pubspec.yaml`.
 
 ```yaml
 dependencies:
   nosmai_effects_sdk:
     git:
       url: https://github.com/nosmai/nosmai_effects_sdk_flutter.git
-      ref: beta/2.0.3-beta.1
+      ref: beta/2.0.3-beta.2
 ```
 
 Run `flutter pub get`. If your app already uses this Git ref, run
@@ -248,11 +248,11 @@ could otherwise stop a newly-created preview.
 
 ## Native SDK distribution
 
-- Flutter beta `2.0.3-beta.1` uses native SDK `3.0.8-beta.1` on Android and iOS.
-- iOS resolves `NosmaiCameraSDK 3.0.8-beta.1` through CocoaPods. If your app's
+- Flutter beta `2.0.3-beta.2` uses native SDK `3.0.8-beta.2` on Android and iOS.
+- iOS resolves `NosmaiCameraSDK 3.0.8-beta.2` through CocoaPods. If your app's
   `Podfile.lock` pins an older version, run `pod update NosmaiCameraSDK` in `ios/`.
-- Android resolves `nosmai-sdk-3.0.8-beta.1.aar` automatically from the
-  [GitHub prerelease](https://github.com/nosmai/nosmai_effects_sdk_android/releases/tag/v3.0.8-beta.1).
+- Android resolves `nosmai-sdk-3.0.8-beta.2.aar` automatically from the
+  [GitHub prerelease](https://github.com/nosmai/nosmai_effects_sdk_android/releases/tag/v3.0.8-beta.2).
   To test with a local copy, set `NOSMAI_SDK_LOCAL_REPO` to the directory containing
   the AAR.
 
