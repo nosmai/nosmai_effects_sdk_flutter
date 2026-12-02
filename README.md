@@ -6,6 +6,8 @@ Add real-time AR effects, beauty filters, digital makeup, background replacement
 interactive camera games, camera capture, and cloud filters to Flutter
 applications through one SDK for Android and iOS.
 
+Follow the [Flutter installation guide](https://nosmai.com/docs/effects/installation/flutter/) to configure Android and iOS, then run the [camera quickstart](https://nosmai.com/docs/effects/quickstart/flutter/). If your app uses `nosmai_camera_sdk`, follow the [migration guide](https://nosmai.com/docs/effects/migrate-to-nosmai-effects/) to switch packages and update your imports.
+
 ## Installation
 
 ```yaml
@@ -162,7 +164,6 @@ Flutter integration guide for licensing, native setup, permissions, camera
 lifecycle, filters, capture, and production requirements.
 
 - [Introduction](https://nosmai.com/docs/effects/introduction/)
-- [Flutter platform guide](https://nosmai.com/docs/effects/platforms/flutter/)
 - [Flutter installation](https://nosmai.com/docs/effects/installation/flutter/)
 - [License key](https://nosmai.com/docs/effects/license-key/)
 - [Apply a beauty filter](https://nosmai.com/docs/effects/guides/effects/apply-a-beauty-filter/flutter/)
