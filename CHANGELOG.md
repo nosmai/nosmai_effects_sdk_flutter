@@ -3,10 +3,9 @@
 ## 2.0.3
 
 - Updated the Android and iOS SDKs to `3.0.8`. On iOS, add the [tagged native podspec](https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.8/NosmaiCameraSDK.podspec) to your Podfile.
-- Fixed overly bright Android streams and recordings at neutral beauty settings. Improved YUV streaming on lower-end Android devices and reduced pauses when first applying makeup.
+- Improved performance and reduced CPU usage by stopping unnecessary processing when effects are removed or inactive.
 - Fixed an iOS interruption that could freeze the preview or stream, or end a recording, when opening Control Center or Notification Center.
 - External filters now match their appearance in Nosmai Studio more closely on both platforms.
-- `NosmaiFlutter.initialize()` now waits for license verification. Added `NosmaiFlutter.setPerformanceReportingEnabled(false)` to turn off optional performance reporting before initialization.
 - Fixed stale cloud filter thumbnails when switching filters or starting a new SDK session.
 
 ## 2.0.3-beta.2
