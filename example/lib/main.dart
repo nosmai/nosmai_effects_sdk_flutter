@@ -264,8 +264,8 @@ class _HomePageState extends State<HomePage> {
       await Permission.microphone.request();
 
       if (!NosmaiFlutter.instance.isInitialized) {
-        const androidKey = 'NOSMAI_ANDROID_LICENSE_KEY';
-        const iosKey = 'NOSMAI_IOS_LICENSE_KEY';
+        const androidKey = String.fromEnvironment('NOSMAI_ANDROID_LICENSE_KEY');
+        const iosKey = String.fromEnvironment('NOSMAI_IOS_LICENSE_KEY');
         final licenseKey = Platform.isIOS ? iosKey : androidKey;
         if (licenseKey.isEmpty) {
           if (context.mounted) {

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.0.3
+
+- Updated the Android and iOS SDKs to `3.0.8`. On iOS, add the [tagged native podspec](https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.8/NosmaiCameraSDK.podspec) to your Podfile.
+- Fixed overly bright Android streams and recordings at neutral beauty settings. Improved YUV streaming on lower-end Android devices and reduced pauses when first applying makeup.
+- Fixed an iOS interruption that could freeze the preview or stream, or end a recording, when opening Control Center or Notification Center.
+- External filters now match their appearance in Nosmai Studio more closely on both platforms.
+- `NosmaiFlutter.initialize()` now waits for license verification. Added `NosmaiFlutter.setPerformanceReportingEnabled(false)` to turn off optional performance reporting before initialization.
+- Fixed stale cloud filter thumbnails when switching filters or starting a new SDK session.
+
+## 2.0.3-beta.2
+
+- Updated the Android and iOS SDKs to `3.0.8-beta.2`.
+- Android fixes a network start-up crash, reduces pauses when first applying beauty presets or makeup, and fixes black preview frames while waiting for the next camera frame.
+- Android improves low-end YUV streaming performance, releases processing when a filter is removed, and fixes package effects that use face-reshape brushes.
+- On low-end Android devices, the SDK runs one external package at a time and automatically selects a lighter background mode.
+- Package effects on Android and iOS now match Nosmai Studio more closely. iOS also improves beauty, sharpening and hair colour consistency with Android.
+- Both platforms use the updated license and Cloud Filter services.
+
+## 2.0.3-beta.1
+
+- Pin the Android and iOS native SDKs to `3.0.8-beta.1` for integration testing.
+
 ## 2.0.2
 
 - Added a GPU-backed Android texture preview using Flutter `SurfaceProducer`.
@@ -126,7 +148,7 @@
   - Optimized filter loading and application mechanism
   - Better error handling and recovery across all SDK operations
   - Updated `getLocalFilters()` to use new structure on iOS and Android
-  - Enhanced README and documentation with comprehensive filter guides
+  - Expanded the filter guides.
 
 ### 2.0.1+8
 - Fixed camera aspect ratio issue on Android (improves reliability across devices).
@@ -150,7 +172,7 @@
 - improve app structure.
 
 ### 2.0.1+1
-- update README.md.
+- Updated the package documentation.
 
 ### 2.0.1
 - Fixed back camera mirror issue on Android.

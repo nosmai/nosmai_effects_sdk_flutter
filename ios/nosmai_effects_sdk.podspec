@@ -1,6 +1,6 @@
 Pod::Spec.new do |s|
   s.name             = 'nosmai_effects_sdk'
-  s.version          = '2.0.2'
+  s.version          = '2.0.3'
   s.summary          = 'Official Flutter plugin for Nosmai real-time AR, beauty effects, and camera games.'
   s.description      = <<-DESC
     Nosmai Effects SDK applies real-time AR effects, beauty filters, backgrounds,
@@ -13,17 +13,9 @@ Pod::Spec.new do |s|
   s.homepage         = 'https://nosmai.com/docs/effects/platforms/flutter/'
   s.license          = { :type => 'Commercial', :file => '../LICENSE' }
   s.author           = { 'Nosmai' => 'admin@nosmai.com' }
-  s.source           = { :git => 'https://github.com/nosmai/nosmai_effects_sdk_flutter.git', :tag => s.version.to_s }
+  s.source           = { :git => 'https://github.com/nosmai/nosmai_effects_sdk_flutter.git', :tag => "v#{s.version}" }
   s.dependency 'Flutter'
-  # Local native-SDK validation: use an ignored framework copied into
-  # ios/Framework. Published packages do not contain this directory and
-  # therefore continue to resolve the production CocoaPod dependency.
-  local_framework = File.expand_path('Framework/nosmai.framework', __dir__)
-  if File.exist?(local_framework)
-    s.vendored_frameworks = 'Framework/nosmai.framework'
-  else
-    s.dependency 'NosmaiCameraSDK', '3.0.7'
-  end
+  s.dependency 'NosmaiCameraSDK', '3.0.8'
   s.source_files = 'Classes/**/*'
   s.public_header_files = 'Classes/**/*.h'
   s.resource_bundles = {

@@ -46,6 +46,16 @@ void main() {
     await native('onCameraReady');
   }
 
+  void mockIOSPlatformViews() {
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform_views,
+      (call) async => null,
+    );
+    addTearDown(() {
+      messenger.setMockMethodCallHandler(SystemChannels.platform_views, null);
+    });
+  }
+
   Future<void> mount(
     WidgetTester tester, {
     Key? key,
@@ -261,6 +271,85 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
     variant: TargetPlatformVariant.only(TargetPlatform.android),
+  );
+
+  testWidgets(
+    'iOS keeps the streaming graph attached across Control Center and Home',
+    (tester) async {
+      mockIOSPlatformViews();
+      var readyCount = 0;
+      await mount(tester, onInitialized: () => readyCount++);
+      await tester.pump();
+      expect(readyCount, 1);
+      expect(NosmaiFlutter.instance.isProcessing, isTrue);
+      calls.clear();
+      // Control Center keeps the app in the foreground, including on a long visit.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      await tester.pump(const Duration(seconds: 10));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(calls, isEmpty);
+      expect(readyCount, 1);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      final graphCalls = calls.map((c) => c.method).where(
+        {'stopProcessing', 'startProcessing', 'reinitializePreview'}.contains,
+      );
+      expect(graphCalls, isEmpty);
+      expect(readyCount, 1);
+      await tester.pumpWidget(const SizedBox());
+      await NosmaiFlutter.instance.stopProcessing();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'iOS resumes a pending camera start once after a real background pause',
+    (tester) async {
+      mockIOSPlatformViews();
+      final attachment = Completer<void>();
+      pendingReinitialize = attachment.future;
+      var readyCount = 0;
+      await mount(tester, onInitialized: () => readyCount++);
+      expect(calls.where((c) => c.method == 'reinitializePreview'), hasLength(1));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      attachment.complete();
+      await tester.pump();
+      expect(calls.where((c) => c.method == 'startProcessing'), isEmpty);
+      expect(readyCount, 0);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(calls.where((c) => c.method == 'startProcessing'), hasLength(1));
+      expect(calls.where((c) => c.method == 'reinitializePreview'), hasLength(1));
+      expect(readyCount, 1);
+      await tester.pumpWidget(const SizedBox());
+      await NosmaiFlutter.instance.stopProcessing();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'iOS discards a backgrounded preview that is disposed before resume',
+    (tester) async {
+      mockIOSPlatformViews();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      var readyCount = 0;
+      await mount(tester, onInitialized: () => readyCount++);
+      await tester.pumpWidget(const SizedBox());
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(calls.where((c) => c.method == 'reinitializePreview'), isEmpty);
+      expect(calls.where((c) => c.method == 'startProcessing'), isEmpty);
+      expect(readyCount, 0);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
   );
 
   testWidgets('startup timeout releases the native producer', (tester) async {

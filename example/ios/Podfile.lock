@@ -1,40 +1,34 @@
 PODS:
   - Flutter (1.0.0)
-  - integration_test (0.0.1):
+  - nosmai_effects_sdk (2.0.3):
     - Flutter
-  - nosmai_effects_sdk (2.0.2):
-    - Flutter
-    - NosmaiCameraSDK (= 3.0.7)
-  - NosmaiCameraSDK (3.0.7)
+    - NosmaiCameraSDK (= 3.0.8)
+  - NosmaiCameraSDK (3.0.8)
   - permission_handler_apple (9.3.0):
     - Flutter
 
 DEPENDENCIES:
   - Flutter (from `Flutter`)
-  - integration_test (from `.symlinks/plugins/integration_test/ios`)
   - nosmai_effects_sdk (from `.symlinks/plugins/nosmai_effects_sdk/ios`)
-  - NosmaiCameraSDK (from `https://cdn.cocoapods.org/Specs/0/a/b/NosmaiCameraSDK/3.0.7/NosmaiCameraSDK.podspec.json`)
+  - NosmaiCameraSDK (from `https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.8/NosmaiCameraSDK.podspec`)
   - permission_handler_apple (from `.symlinks/plugins/permission_handler_apple/ios`)
 
 EXTERNAL SOURCES:
   Flutter:
     :path: Flutter
-  integration_test:
-    :path: ".symlinks/plugins/integration_test/ios"
   nosmai_effects_sdk:
     :path: ".symlinks/plugins/nosmai_effects_sdk/ios"
   NosmaiCameraSDK:
-    :podspec: https://cdn.cocoapods.org/Specs/0/a/b/NosmaiCameraSDK/3.0.7/NosmaiCameraSDK.podspec.json
+    :podspec: https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.8/NosmaiCameraSDK.podspec
   permission_handler_apple:
     :path: ".symlinks/plugins/permission_handler_apple/ios"
 
 SPEC CHECKSUMS:
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  integration_test: 4a889634ef21a45d28d50d622cf412dc6d9f586e
-  nosmai_effects_sdk: 46cf5b65d29a19d72b48d47a777bb52d7d8f9be8
-  NosmaiCameraSDK: b914cb19ea0f88faf537e726f0b09bfa20ba3bc7
+  nosmai_effects_sdk: df6a1dcddd00d3ddb02ccbc4002e080f21ec10d1
+  NosmaiCameraSDK: cd4d33c76c57f0f2e98836cf248d899cf4fd6731
   permission_handler_apple: 4ed2196e43d0651e8ff7ca3483a069d469701f2d
 
-PODFILE CHECKSUM: b722d709df608a6903c25498facf8df97a268c38
+PODFILE CHECKSUM: 6a057a402553260d5578a433485dcdb1681d04dd
 
 COCOAPODS: 1.16.2

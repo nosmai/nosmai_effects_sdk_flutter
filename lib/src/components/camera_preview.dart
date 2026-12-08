@@ -105,6 +105,9 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
   late final String _viewKey;
   bool _notifiedInitialized = false;
   bool _iosPreviewStartRequested = false;
+  // An initial platform-view attachment may finish while iOS is backgrounded.
+  // NosmaiCore handles suspension and recovery of an already-running camera.
+  Completer<void>? _iosPausedForBackground;
   Completer<void>? _readyCompleter;
   int? _androidTextureId;
   int _androidCreationGeneration = 0;
@@ -238,7 +241,6 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
   void initState() {
     super.initState();
     _nosmaiFlutter = NosmaiFlutter.instance;
-    WidgetsBinding.instance.addObserver(this);
 
     // Create unique view key for this instance
     _viewKey = 'nosmai_camera_${++_viewCounter}';
@@ -247,6 +249,7 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
     widget.controller?._attach(this);
 
     if (defaultTargetPlatform == TargetPlatform.android) {
+      WidgetsBinding.instance.addObserver(this);
       CameraStateNotifier.instance.addReadyCallback(_handleNativeCameraReady);
       CameraStateNotifier.instance.addPreviewStateCallback(
         _handleNativePreviewState,
@@ -259,9 +262,27 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
         if (mounted) unawaited(_initializeAndroidTexture());
       });
     } else {
+      if (defaultTargetPlatform == TargetPlatform.iOS) {
+        WidgetsBinding.instance.addObserver(this);
+        if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused) {
+          _iosPausedForBackground = Completer<void>();
+        }
+      }
       _isInitializing = true;
       _isInitialized = false;
     }
+  }
+
+  Future<void> _waitForIOSForeground() async {
+    while (_iosPausedForBackground != null) {
+      await _iosPausedForBackground!.future;
+    }
+  }
+
+  void _endIOSBackgroundPause() {
+    final pause = _iosPausedForBackground;
+    _iosPausedForBackground = null;
+    pause?.complete();
   }
 
   Future<void> _handleIOSPlatformViewCreated(int viewId) async {
@@ -269,8 +290,14 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
     _iosPreviewStartRequested = true;
 
     try {
+      if (_iosPausedForBackground != null) {
+        await _waitForIOSForeground();
+        if (!mounted) return;
+      }
       // The native preview must exist before attaching the SDK render surface.
       await _nosmaiFlutter.reinitializePreview();
+      if (_iosPausedForBackground != null) await _waitForIOSForeground();
+      if (!mounted) return;
       if (!_nosmaiFlutter.isProcessing) {
         await _nosmaiFlutter.startProcessing();
       }
@@ -312,7 +339,12 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
       );
     }
     widget.controller?._detach();
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      WidgetsBinding.instance.removeObserver(this);
+      _endIOSBackgroundPause();
+    }
     if (defaultTargetPlatform == TargetPlatform.android) {
+      WidgetsBinding.instance.removeObserver(this);
       CameraStateNotifier.instance.removeReadyCallback(
         _handleNativeCameraReady,
       );
@@ -320,8 +352,6 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
         _handleNativePreviewState,
       );
     }
-
-    WidgetsBinding.instance.removeObserver(this);
 
     super.dispose();
   }
@@ -337,86 +367,47 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (defaultTargetPlatform == TargetPlatform.android) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
       if (state == AppLifecycleState.paused) {
-        _androidPaused = true;
-        _androidReadyTimer?.cancel();
-        if (mounted) {
-          setState(() {
-            _androidPreviewVisible = false;
-          });
-        }
-        if (_androidTextureId != null) unawaited(_pauseCamera());
-      } else if (state == AppLifecycleState.resumed) {
-        _androidPaused = false;
-        if (_androidTextureId != null) unawaited(_resumeCamera());
+        _iosPausedForBackground ??= Completer<void>();
+      } else if (state == AppLifecycleState.resumed &&
+          _iosPausedForBackground != null) {
+        _endIOSBackgroundPause();
       }
       return;
     }
-    if (!_isInitialized) return;
-
-    switch (state) {
-      case AppLifecycleState.paused:
-        // App is going to background - stop processing but keep SDK initialized
-        _pauseCamera();
-        break;
-      case AppLifecycleState.resumed:
-        // App is back to foreground - resume processing
-        _resumeCamera();
-        break;
-      case AppLifecycleState.detached:
-        // Native output ownership/widget disposal owns final camera cleanup.
-        break;
-      default:
-        break;
-    }
-  }
-
-  Future<void> _pauseCamera() async {
-    try {
-      if (defaultTargetPlatform == TargetPlatform.android) {
-        // Retain the graph and Flutter texture; native pauses camera/GL lifecycle.
-        await _nosmaiFlutter.pauseCamera();
-      } else if (_isInitialized && _nosmaiFlutter.isProcessing) {
-        await _nosmaiFlutter.stopProcessing();
+    if (state == AppLifecycleState.paused) {
+      _androidPaused = true;
+      _androidReadyTimer?.cancel();
+      if (mounted) {
+        setState(() {
+          _androidPreviewVisible = false;
+        });
       }
-    } catch (e) {
-      // Ignore camera pause errors
+      if (_androidTextureId != null) unawaited(_pauseAndroidCamera());
+    } else if (state == AppLifecycleState.resumed) {
+      _androidPaused = false;
+      if (_androidTextureId != null) unawaited(_resumeAndroidCamera());
     }
   }
 
-  Future<void> _resumeCamera() async {
+  Future<void> _pauseAndroidCamera() async {
     try {
-      if (!mounted) return;
+      await _nosmaiFlutter.pauseCamera();
+    } catch (_) {
+      // The texture may already have been released.
+    }
+  }
 
+  Future<void> _resumeAndroidCamera() async {
+    if (!mounted) return;
+    try {
       if (kDebugMode) {
         debugPrint('App Resumed: Resuming camera preview...');
       }
-
-      if (defaultTargetPlatform == TargetPlatform.android) {
-        final resumed = await _nosmaiFlutter.resumeCamera();
-        if (!resumed && !_nosmaiFlutter.isProcessing) {
-          await _nosmaiFlutter.startProcessing();
-        }
-        // The output counter/visibility event reveals the resumed frame.
-        return;
-      } else {
-        await _nosmaiFlutter.reinitializePreview();
-
-        if (!_nosmaiFlutter.isProcessing) {
-          await _nosmaiFlutter.startProcessing();
-        }
-      }
-
-      if (mounted) {
-        setState(() {
-          _isInitialized = true;
-          _isInitializing = false;
-          _initError = null;
-        });
-      }
-      if (kDebugMode) {
-        debugPrint('App Resumed: Camera is ready again.');
+      final resumed = await _nosmaiFlutter.resumeCamera();
+      if (!resumed && !_nosmaiFlutter.isProcessing) {
+        await _nosmaiFlutter.startProcessing();
       }
     } catch (e) {
       if (kDebugMode) {
