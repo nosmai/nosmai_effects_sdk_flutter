@@ -448,6 +448,21 @@
   else if ([@"getCurrentRecordingDuration" isEqualToString:method]) {
     [self handleGetCurrentRecordingDuration:call result:result];
   }
+  else if ([@"setCameraZoom" isEqualToString:method]) {
+    NSNumber *value = call.arguments[@"factor"];
+    if (![value isKindOfClass:NSNumber.class] || !isfinite(value.doubleValue) || value.doubleValue <= 0) {
+      result([FlutterError errorWithCode:@"INVALID_ARGUMENT" message:@"Zoom must be finite and positive." details:nil]);
+      return;
+    }
+    NosmaiCamera *camera = [NosmaiCore shared].camera;
+    if (!camera.isCapturing) {
+      result(nil);
+      return;
+    }
+    CGFloat factor = value.doubleValue;
+    if ([call.arguments[@"relative"] boolValue]) factor *= camera.currentZoomFactor;
+    result([camera setZoomFactor:factor] ? @(camera.currentZoomFactor) : nil);
+  }
   else if ([@"switchCamera" isEqualToString:method]) {
     [self handleSwitchCamera:call result:result];
   }

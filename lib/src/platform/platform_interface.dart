@@ -54,6 +54,10 @@ abstract class NosmaiFlutterPlatform extends PlatformInterface {
     throw UnimplementedError('stopProcessing() has not been implemented.');
   }
 
+  Future<double?> setCameraZoom(double factor, {bool relative = false}) {
+    throw UnimplementedError('setCameraZoom() has not been implemented.');
+  }
+
   /// Switch camera between front and back
   Future<bool> switchCamera() {
     throw UnimplementedError('switchCamera() has not been implemented.');

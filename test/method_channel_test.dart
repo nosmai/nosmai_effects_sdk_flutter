@@ -20,6 +20,24 @@ void main() {
     messenger.setMockMethodCallHandler(channel, null);
   });
 
+  test(
+      'camera zoom forwards absolute and relative factors and returns the applied zoom',
+      () async {
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return calls.length == 1 ? 2.0 : null;
+    });
+    expect(await platform.setCameraZoom(2.5), 2.0);
+    expect(await platform.setCameraZoom(1.25, relative: true), isNull);
+    expect(
+        calls.map((call) => call.method), ['setCameraZoom', 'setCameraZoom']);
+    expect(calls.map((call) => call.arguments), [
+      {'factor': 2.5, 'relative': false},
+      {'factor': 1.25, 'relative': true},
+    ]);
+  });
+
   test('initialization propagates a native platform error', () async {
     messenger.setMockMethodCallHandler(channel, (call) async {
       throw PlatformException(code: 'INVALID_LICENSE');

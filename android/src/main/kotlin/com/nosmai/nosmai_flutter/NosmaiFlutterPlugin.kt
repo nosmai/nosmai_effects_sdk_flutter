@@ -796,6 +796,14 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
             "stopProcessing" -> handleStopProcessing(result)
             "pauseCamera" -> handlePauseCamera(result)
             "resumeCamera" -> handleResumeCamera(result)
+            "setCameraZoom" -> {
+                val factor = (call.argument<Number>("factor"))?.toDouble()
+                if (factor == null || !factor.isFinite() || factor <= 0) {
+                    result.error("INVALID_ARGUMENT", "Zoom must be finite and positive.", null)
+                } else {
+                    result.success(camera2Helper?.setCameraZoom(factor, call.argument<Boolean>("relative") == true))
+                }
+            }
             "switchCamera" -> handleSwitchCamera(result)
             "detachCameraView" -> handleDetachCameraView(result)
             "endCameraSession" -> handleEndCameraSession(result)

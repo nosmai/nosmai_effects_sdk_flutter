@@ -1351,6 +1351,18 @@ class NosmaiFlutter {
     return await NosmaiFlutterPlatform.instance.hasTorch();
   }
 
+  /// Sets the active camera's capture zoom, including preview and streamed output.
+  /// With [relative], multiplies the current zoom by [factor].
+  /// Returns the applied factor, or null when capture is unavailable.
+  /// An absolute factor of 1.0 restores normal framing.
+  Future<double?> setCameraZoom(double factor, {bool relative = false}) {
+    if (!factor.isFinite || factor <= 0) {
+      throw ArgumentError.value(factor, 'factor', 'Must be finite and positive');
+    }
+    _checkInitialized();
+    return NosmaiFlutterPlatform.instance.setCameraZoom(factor, relative: relative);
+  }
+
   Future<bool> setFlashMode(NosmaiFlashMode flashMode) async {
     _checkInitialized();
     return await NosmaiFlutterPlatform.instance.setFlashMode(flashMode);

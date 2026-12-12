@@ -6,6 +6,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.graphics.ImageFormat;
+import android.graphics.Rect;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraAccessException;
 import android.hardware.camera2.CameraCaptureSession;
@@ -17,6 +18,7 @@ import android.hardware.camera2.params.StreamConfigurationMap;
 import android.util.Range;
 import android.media.Image;
 import android.media.ImageReader;
+import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.util.Size;
@@ -1038,6 +1040,55 @@ public class Camera2Helper {
 
     // Rotation buffer method is disabled.
     // public byte[] getRotationBuffer() { return null; }
+
+    // Update the same repeating request that feeds both the preview and the encoder.
+    @Nullable
+    public Double setCameraZoom(double factor, boolean relative) {
+        synchronized (mStateLock) {
+            if (!isCameraOpened() || mClosingCamera || mPreviewRequestBuilder == null
+                    || mCameraCharacteristics == null) return null;
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    Range<Float> range = mCameraCharacteristics.get(
+                            CameraCharacteristics.CONTROL_ZOOM_RATIO_RANGE);
+                    if (range != null) {
+                        Float current = mPreviewRequestBuilder.get(CaptureRequest.CONTROL_ZOOM_RATIO);
+                        float ratio = range.clamp((float) (factor * (relative && current != null ? current : 1.0)));
+                        submitZoom(CaptureRequest.CONTROL_ZOOM_RATIO, ratio);
+                        return (double) ratio;
+                    }
+                }
+                Rect sensor = mCameraCharacteristics.get(CameraCharacteristics.SENSOR_INFO_ACTIVE_ARRAY_SIZE);
+                Float maximum = mCameraCharacteristics.get(CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM);
+                if (sensor == null || sensor.isEmpty() || maximum == null) return null;
+                Rect current = mPreviewRequestBuilder.get(CaptureRequest.SCALER_CROP_REGION);
+                double base = relative && current != null && current.width() > 0
+                        ? (double) sensor.width() / current.width() : 1.0;
+                double ratio = Math.max(1.0, Math.min(maximum, factor * base));
+                int width = (int) Math.ceil(sensor.width() / ratio);
+                int height = (int) Math.ceil(sensor.height() / ratio);
+                int left = sensor.left + (sensor.width() - width) / 2;
+                int top = sensor.top + (sensor.height() - height) / 2;
+                submitZoom(CaptureRequest.SCALER_CROP_REGION, new Rect(left, top, left + width, top + height));
+                return (double) sensor.width() / width;
+            } catch (CameraAccessException | IllegalStateException | IllegalArgumentException e) {
+                NosmaiLog.w(TAG, "Camera zoom request failed: " + e.getMessage());
+                return null;
+            }
+        }
+    }
+
+    private <T> void submitZoom(CaptureRequest.Key<T> key, T value) throws CameraAccessException {
+        T previous = mPreviewRequestBuilder.get(key);
+        if (value.equals(previous)) return;
+        mPreviewRequestBuilder.set(key, value);
+        try {
+            mCaptureSession.setRepeatingRequest(mPreviewRequestBuilder.build(), null, mBackgroundHandler);
+        } catch (CameraAccessException | IllegalStateException | IllegalArgumentException e) {
+            mPreviewRequestBuilder.set(key, previous);
+            throw e;
+        }
+    }
 
     // Camera controls
     private boolean mFlashEnabled = false;

@@ -316,6 +316,14 @@ class MethodChannelNosmaiFlutter extends NosmaiFlutterPlatform {
   }
 
   @override
+  Future<double?> setCameraZoom(double factor, {bool relative = false}) {
+    return methodChannel.invokeMethod<double>('setCameraZoom', {
+      'factor': factor,
+      'relative': relative,
+    });
+  }
+
+  @override
   Future<bool> switchCamera() async {
     try {
       final result = await methodChannel.invokeMethod<bool>('switchCamera');
