@@ -274,6 +274,50 @@ void main() {
   );
 
   testWidgets(
+    'iOS attaches once when the host initializes after mounting the preview',
+    (tester) async {
+      mockIOSPlatformViews();
+      await tester.runAsync(NosmaiFlutter.instance.cleanup);
+      final errors = <String>[];
+      var ready = 0;
+      await mount(tester, onInitialized: () => ready++, onError: errors.add);
+      expect(find.byType(UiKitView), findsNothing);
+      expect(errors, isEmpty);
+      expect(await tester.runAsync(() => NosmaiFlutter.initialize('')), isFalse);
+      await tester.pump();
+      expect(errors, hasLength(1));
+      expect(calls.where((c) => c.method == 'startProcessing'), isEmpty);
+      expect(await tester.runAsync(() => NosmaiFlutter.initialize('unit-test-license')), isTrue);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(UiKitView), findsOneWidget);
+      expect(ready, 1);
+      expect(calls.where((c) => c.method == 'reinitializePreview'), hasLength(1));
+      expect(calls.where((c) => c.method == 'startProcessing'), hasLength(1));
+      await tester.pumpWidget(const SizedBox());
+      await NosmaiFlutter.instance.stopProcessing();
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
+    'iOS drops a preview removed while waiting for host initialization',
+    (tester) async {
+      mockIOSPlatformViews();
+      await tester.runAsync(NosmaiFlutter.instance.cleanup);
+      var ready = 0;
+      await mount(tester, onInitialized: () => ready++);
+      await tester.pumpWidget(const SizedBox());
+      expect(await tester.runAsync(() => NosmaiFlutter.initialize('unit-test-license')), isTrue);
+      await tester.pump();
+      expect(ready, 0);
+      expect(calls.where((c) => c.method == 'reinitializePreview'), isEmpty);
+      expect(calls.where((c) => c.method == 'startProcessing'), isEmpty);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+  );
+
+  testWidgets(
     'iOS keeps the streaming graph attached across Control Center and Home',
     (tester) async {
       mockIOSPlatformViews();

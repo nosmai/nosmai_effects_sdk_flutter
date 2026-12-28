@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../nosmai_effects_sdk.dart';
+import '../core/nosmai_api.dart' show cameraInitialization;
 import '../platform/method_channel.dart';
 import '../platform/platform_interface.dart';
 
@@ -105,6 +106,7 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
   late final String _viewKey;
   bool _notifiedInitialized = false;
   bool _iosPreviewStartRequested = false;
+  bool _iosWaitingForSdk = false;
   // An initial platform-view attachment may finish while iOS is backgrounded.
   // NosmaiCore handles suspension and recovery of an already-running camera.
   Completer<void>? _iosPausedForBackground;
@@ -264,12 +266,38 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
     } else {
       if (defaultTargetPlatform == TargetPlatform.iOS) {
         WidgetsBinding.instance.addObserver(this);
+        _iosWaitingForSdk = !_nosmaiFlutter.isInitialized;
+        if (_iosWaitingForSdk) {
+          cameraInitialization.addListener(_onIOSInitialization);
+          WidgetsBinding.instance
+              .addPostFrameCallback((_) => _onIOSInitialization());
+        }
         if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused) {
           _iosPausedForBackground = Completer<void>();
         }
       }
       _isInitializing = true;
       _isInitialized = false;
+    }
+  }
+
+  void _onIOSInitialization() {
+    if (!mounted || !_iosWaitingForSdk) return;
+    if (_nosmaiFlutter.isInitialized) {
+      cameraInitialization.removeListener(_onIOSInitialization);
+      setState(() {
+        _iosWaitingForSdk = false;
+        _isInitializing = true;
+        _initError = null;
+      });
+    } else if (cameraInitialization.value == false && _initError == null) {
+      const message =
+          'Failed to start camera preview: SDK initialization failed.';
+      setState(() {
+        _initError = message;
+        _isInitializing = false;
+      });
+      widget.onError?.call(message);
     }
   }
 
@@ -340,6 +368,7 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
     }
     widget.controller?._detach();
     if (defaultTargetPlatform == TargetPlatform.iOS) {
+      cameraInitialization.removeListener(_onIOSInitialization);
       WidgetsBinding.instance.removeObserver(this);
       _endIOSBackgroundPause();
     }
@@ -454,6 +483,7 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
 
   /// Manually reinitialize the camera (useful for error recovery)
   Future<void> reinitialize() async {
+    if (_iosWaitingForSdk) return;
     if (defaultTargetPlatform == TargetPlatform.android) {
       if (_isInitializing) return;
 
@@ -599,13 +629,22 @@ class _NosmaiCameraPreviewState extends State<NosmaiCameraPreview>
                 ),
               ),
               const SizedBox(height: 16),
-              ElevatedButton(
-                onPressed: reinitialize,
-                child: const Text('Retry'),
-              ),
+              if (!_iosWaitingForSdk)
+                ElevatedButton(
+                  onPressed: reinitialize,
+                  child: const Text('Retry'),
+                ),
             ],
           ),
         ),
+      );
+    }
+
+    if (_iosWaitingForSdk) {
+      return SizedBox(
+        width: widget.width,
+        height: widget.height,
+        child: const ColoredBox(color: Colors.black),
       );
     }
 

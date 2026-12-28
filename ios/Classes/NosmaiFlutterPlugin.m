@@ -96,6 +96,7 @@
 @property(nonatomic, assign) BOOL beautyPreparing;
 @property(nonatomic, strong) NSMutableArray* beautyPreparationWaiters;
 @property(nonatomic, strong) dispatch_queue_t beautyPreparationQueue;
+@property(nonatomic, strong) dispatch_queue_t flashQueryQueue;
 @property(nonatomic, assign) AVCaptureFlashMode currentFlashMode;
 @property(nonatomic, assign) AVCaptureTorchMode currentTorchMode;
 @end
@@ -145,6 +146,7 @@
     _beautyPreparationWaiters = [NSMutableArray array];
 
     // Initialize flash/torch state to off
+    _flashQueryQueue = dispatch_queue_create("com.nosmai.flutter.flash-query", DISPATCH_QUEUE_SERIAL);
     _currentFlashMode = AVCaptureFlashModeOff;
     _currentTorchMode = AVCaptureTorchModeOff;
   }
@@ -4717,35 +4719,27 @@
     return;
   }
 
-  @try {
-    // Check if device has flash capability
-    BOOL hasFlash = [[NosmaiCore shared].camera hasFlash];
-    if (!hasFlash) {
-      result(@"off");
-      return;
-    }
-
-    // Return internally tracked flash mode (NosmaiCamera doesn't provide getter)
-    NSString *modeString;
-    switch (self.currentFlashMode) {
-      case AVCaptureFlashModeOn:
-        modeString = @"on";
-        break;
-      case AVCaptureFlashModeAuto:
-        modeString = @"auto";
-        break;
-      case AVCaptureFlashModeOff:
-      default:
-        modeString = @"off";
-        break;
-    }
-
-    result(modeString);
-  } @catch (NSException *exception) {
-    result([FlutterError errorWithCode:@"FLASH_ERROR"
-                               message:@"Failed to get flash mode"
-                               details:exception.reason]);
+  // Off is the answer for either camera, even while its session is opening.
+  AVCaptureFlashMode mode = self.currentFlashMode;
+  if (mode == AVCaptureFlashModeOff) {
+    result(@"off");
+    return;
   }
+
+  // hasFlash reads the active device synchronously on the SDK session queue.
+  // Keep that wait off Flutter's platform thread during camera startup/switch.
+  NosmaiCamera *camera = [NosmaiCore shared].camera;
+  dispatch_async(self.flashQueryQueue, ^{
+    id reply;
+    @try {
+      reply = [camera hasFlash] ? (mode == AVCaptureFlashModeOn ? @"on" : @"auto") : @"off";
+    } @catch (NSException *exception) {
+      reply = [FlutterError errorWithCode:@"FLASH_ERROR"
+                                 message:@"Failed to get flash mode"
+                                 details:exception.reason];
+    }
+    dispatch_async(dispatch_get_main_queue(), ^{ result(reply); });
+  });
 }
 
 - (void)handleGetTorchMode:(FlutterMethodCall*)call result:(FlutterResult)result {

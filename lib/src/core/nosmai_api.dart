@@ -22,6 +22,12 @@ int _lastPreviewSession = 0;
 @internal
 ValueListenable<int?> get filterPreviewSession => _previewSession;
 
+// Null until the host has attempted initialization in this lifecycle.
+final _cameraInitialization = ValueNotifier<bool?>(null);
+
+@internal
+ValueListenable<bool?> get cameraInitialization => _cameraInitialization;
+
 /// Main NosmaiFlutter class that provides the public API
 class NosmaiFlutter {
   /// Private constructor to prevent direct instantiation
@@ -165,8 +171,13 @@ class NosmaiFlutter {
   /// Returns true if initialization was successful, false otherwise.
   static Future<bool> initialize(String licenseKey) {
     final generation = instance._disposeGeneration;
-    return instance._queueLifecycle(
-        () => instance._initialize(licenseKey, generation));
+    return instance._queueLifecycle(() async {
+      final success = await instance._initialize(licenseKey, generation);
+      if (generation == instance._disposeGeneration) {
+        _cameraInitialization.value = instance.isInitialized;
+      }
+      return success;
+    });
   }
 
   Future<bool> _initialize(String licenseKey, int generation) async {
@@ -939,6 +950,7 @@ class NosmaiFlutter {
 
   Future<void> _cleanup() async {
     if (_isDisposed) return;
+    _cameraInitialization.value = null;
     _previewSession.value = null;
 
     // Do not set _isDisposed here; this is called during re-initialization.
@@ -2684,6 +2696,7 @@ class NosmaiFlutter {
   void dispose() {
     // Also invalidate an initialize() queued between two dispose() calls.
     _disposeGeneration++;
+    _cameraInitialization.value = null;
     _previewSession.value = null;
     if (_isDisposed) return;
 
@@ -2879,6 +2892,7 @@ abstract final class NosmaiNativeEvents {
     final inst = NosmaiFlutter.instance;
     if (inst._isDisposed) return;
     if (status != NosmaiLicenseStatus.valid) {
+      if (inst._isInitialized) _cameraInitialization.value = false;
       inst._isInitialized = false;
       _previewSession.value = null;
     }
