@@ -48,6 +48,7 @@ String _normalizeFilterType(dynamic value) {
   final normalized = raw.replaceAll('-', '_');
   if (normalized == 'beautyeffect') return 'beauty_effect';
   if (normalized == 'games') return 'game';
+  if (normalized == 'avatars') return 'avatar';
   return normalized;
 }
 
@@ -156,6 +157,9 @@ class NosmaiFilter {
   /// Check if this is an interactive game package.
   bool get isGame => filterCategory == NosmaiFilterCategory.game;
 
+  /// True for a face-tracked avatar package.
+  bool get isAvatar => filterCategory == NosmaiFilterCategory.avatar;
+
   /// Get the local filter type based on filterCategory
   NosmaiLocalFilterType get localFilterType {
     switch (filterCategory) {
@@ -169,6 +173,8 @@ class NosmaiFilter {
         return NosmaiLocalFilterType.beautyEffect;
       case NosmaiFilterCategory.game:
         return NosmaiLocalFilterType.game;
+      case NosmaiFilterCategory.avatar:
+        return NosmaiLocalFilterType.avatar;
       // ignore: deprecated_member_use_from_same_package
       case NosmaiFilterCategory.beauty:
         return NosmaiLocalFilterType.beautyEffect;
@@ -181,7 +187,10 @@ class NosmaiFilter {
     final String typeString = map['type']?.toString() ?? 'local';
     NosmaiFilterSourceType parsedSourceType;
     final filterTypeString = _normalizeFilterType(
-      map['filterType'] ?? map['sourceType'] ?? map['category'],
+      map['filterType'] ??
+          map['sourceType'] ??
+          map['category'] ??
+          map['filterCategory'],
     );
     switch (filterTypeString) {
       case 'filter':
@@ -198,6 +207,9 @@ class NosmaiFilter {
         break;
       case 'game':
         parsedSourceType = NosmaiFilterSourceType.game;
+        break;
+      case 'avatar':
+        parsedSourceType = NosmaiFilterSourceType.avatar;
         break;
       default:
         // Default to effect for backward compatibility
@@ -231,6 +243,9 @@ class NosmaiFilter {
           break;
         case 'game':
           parsedFilterCategory = NosmaiFilterCategory.game;
+          break;
+        case 'avatar':
+          parsedFilterCategory = NosmaiFilterCategory.avatar;
           break;
         default:
           parsedFilterCategory = NosmaiFilterCategory.unknown;
@@ -478,7 +493,8 @@ class NosmaiActiveEffects {
   bool get hasEffect =>
       activeEffectPath != null &&
       activeEffect?.sourceType != NosmaiFilterSourceType.beautyEffect &&
-      activeEffect?.sourceType != NosmaiFilterSourceType.game;
+      activeEffect?.sourceType != NosmaiFilterSourceType.game &&
+      activeEffect?.sourceType != NosmaiFilterSourceType.avatar;
   bool get hasBeautyEffectPackage => activeBeautyEffect != null;
   bool get hasAnyBeauty => hasBeautyEffect || hasBuiltInBeauty;
   bool get hasFilterPackage => activeFilterPath != null;
@@ -500,6 +516,9 @@ class NosmaiActiveEffects {
   bool get hasActiveGame =>
       activeEffect?.sourceType == NosmaiFilterSourceType.game ||
       activeEffect?.filterCategory == NosmaiFilterCategory.game;
+  bool get hasActiveAvatar =>
+      activeEffect?.sourceType == NosmaiFilterSourceType.avatar ||
+      activeEffect?.isAvatar == true;
 
   Map<String, dynamic> toMap() {
     return {

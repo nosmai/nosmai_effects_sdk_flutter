@@ -3135,15 +3135,15 @@
   dispatch_async(dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0), ^{
     NSArray<NSDictionary *> *cloudFilters = nil;
     NSDictionary *paginationInfo = nil;
+    NSString *requestedType = [self normalizeCloudFilterTypeForRequest:filterType];
+    BOOL requestedAvatars = [requestedType isEqualToString:@"avatars"];
 
     // The options API must also be used for type-only and fetch-all requests.
     // Falling back merely because page is absent drops filterType on iOS.
     if ([[NosmaiSDK sharedInstance] respondsToSelector:@selector(getCloudFiltersWithOptions:)]) {
       NosmaiCloudFilterRequestOptions *options = [NosmaiCloudFilterRequestOptions defaultOptions];
       options.version = NosmaiCloudFilterVersion2;
-      if (filterType) {
-        options.filterType = [self normalizeCloudFilterTypeForRequest:filterType];
-      }
+      options.filterType = requestedType;
       options.page = page ? MAX(1, [page integerValue]) : 1;
       options.limit = limit ? MAX(1, [limit integerValue]) : 20;
       options.fetchAllPages = fetchAllPages;
@@ -3167,6 +3167,14 @@
           @"hasPreviousPage": @(pagination.hasPreviousPage)
         };
       }
+    } else if (requestedAvatars) {
+      // A legacy unscoped request would return unrelated packages as avatars.
+      dispatch_async(dispatch_get_main_queue(), ^{
+        result([FlutterError errorWithCode:@"UNSUPPORTED_SDK_VERSION"
+                                   message:@"Cloud avatars require an iOS SDK with typed cloud queries."
+                                   details:nil]);
+      });
+      return;
     } else {
       // Fallback to legacy API for backward compatibility
       cloudFilters = [[NosmaiSDK sharedInstance] getCloudFilters];
@@ -3236,7 +3244,10 @@
                 : nil;
         NSString *typeSource = rawType.length > 0 ? rawType : filterCategory;
 
-        if ([typeSource isEqualToString:@"filter"] ||
+        if (requestedAvatars || [typeSource isEqualToString:@"avatar"] ||
+            [typeSource isEqualToString:@"avatars"]) {
+          filterTypeValue = @"avatar";
+        } else if ([typeSource isEqualToString:@"filter"] ||
             [typeSource isEqualToString:@"filters"] ||
             [typeSource isEqualToString:@"cloud-filters"] ||
             [typeSource isEqualToString:@"fx-and-filters"]) {
@@ -3340,6 +3351,10 @@
   if ([type isEqualToString:@"game"] ||
       [type isEqualToString:@"games"]) {
     return @"games";
+  }
+  if ([type isEqualToString:@"avatar"] ||
+      [type isEqualToString:@"avatars"]) {
+    return @"avatars";
   }
 
   return [(NSString *)rawType stringByTrimmingCharactersInSet:
@@ -3551,6 +3566,9 @@
   }
   if ([type isEqualToString:@"game"] || [type isEqualToString:@"games"]) {
     return @"game";
+  }
+  if ([type isEqualToString:@"avatar"] || [type isEqualToString:@"avatars"]) {
+    return @"avatar";
   }
   return @"effect";
 }

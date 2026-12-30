@@ -485,6 +485,10 @@ class NosmaiFlutter {
   ///   filterType: NosmaiCloudFilterType.games,
   ///   page: 1,
   /// );
+  /// final avatars = await nosmai.getCloudFilters(
+  ///   filterType: NosmaiCloudFilterType.avatars,
+  ///   page: 1,
+  /// );
   /// ```
   Future<List<NosmaiFilter>> getCloudFilters({
     NosmaiCloudFilterType? filterType,

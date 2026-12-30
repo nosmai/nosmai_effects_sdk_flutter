@@ -39,10 +39,20 @@ enum NosmaiFilterCategory {
 
   /// Unknown or uncategorized filters
   unknown,
+
+  /// Face-tracked avatar packages
+  avatar,
 }
 
 /// Filter source type enumeration
-enum NosmaiFilterSourceType { filter, effect, background, beautyEffect, game }
+enum NosmaiFilterSourceType {
+  filter,
+  effect,
+  background,
+  beautyEffect,
+  game,
+  avatar,
+}
 
 /// Local filter type enumeration
 ///
@@ -62,7 +72,10 @@ enum NosmaiLocalFilterType {
   beautyEffect('beauty_effect'),
 
   /// Interactive game packages
-  game('game');
+  game('game'),
+
+  /// Face-tracked avatar packages
+  avatar('avatar');
 
   final String value;
   const NosmaiLocalFilterType(this.value);
@@ -83,6 +96,9 @@ enum NosmaiLocalFilterType {
       case 'game':
       case 'games':
         return NosmaiLocalFilterType.game;
+      case 'avatar':
+      case 'avatars':
+        return NosmaiLocalFilterType.avatar;
       default:
         return NosmaiLocalFilterType.effect; // Default to effect
     }
@@ -117,7 +133,10 @@ enum NosmaiCloudFilterType {
   beautyEffect('beauty_effect'),
 
   /// Interactive game packages
-  games('games');
+  games('games'),
+
+  /// Face-tracked avatar packages
+  avatars('avatars');
 
   final String apiValue;
   const NosmaiCloudFilterType(this.apiValue);

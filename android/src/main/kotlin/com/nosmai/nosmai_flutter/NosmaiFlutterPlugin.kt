@@ -2124,7 +2124,7 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
                     val cleared = when (normalized) {
                         "filter" -> state.activeFilterPath.isNullOrBlank()
                         "background" -> state.activeBackgroundPackagePath.isNullOrBlank()
-                        "beauty_effect", "effect", "game" ->
+                        "beauty_effect", "effect", "game", "avatar" ->
                             state.activeEffectPath.isNullOrBlank() && !faceStickerActive()
                         else -> !NosmaiEffectsEngine.hasActiveEffect()
                     }
@@ -3231,6 +3231,7 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
             "beauty", "beauty_effects", "beauty_effect", "makeup" -> "beauty_effect"
             "background", "backgrounds", "bg" -> "background"
             "game", "games" -> "game"
+            "avatar", "avatars" -> "avatar"
             else -> "effect"
         }
     }
@@ -3349,6 +3350,7 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
                         "bg" -> "background"
                         "beauty_effect" -> "beauty_effect"
                         "games" -> "game"
+                        "avatars" -> "avatar"
                         else -> null
                     }
                     val out = ArrayList<Map<String, Any?>>()
@@ -3454,6 +3456,7 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
             "background", "backgrounds", "bg" -> "bg"
             "beauty", "beauty-effect", "beauty-effects", "beautyeffect" -> "beauty_effect"
             "game", "games" -> "games"
+            "avatar", "avatars" -> "avatars"
             else -> normalized
         }
     }
@@ -4694,6 +4697,7 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
             "background", "bg" -> "background"
             "beauty_effect", "beautyeffect", "beauty_effects", "beauty" -> "beauty_effect"
             "game", "games" -> "game"
+            "avatar", "avatars" -> "avatar"
             else -> "effect"
         }
     }
@@ -4716,7 +4720,8 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
                 if (!jsonStr.isNullOrBlank()) {
                     val json = JSONObject(jsonStr)
                     val t = normalizeFilterType(json.optString("filterType", json.optString("type", "")))
-                    if (t == "filter" || t == "effect" || t == "beauty_effect" || t == "background" || t == "game") ftype = t
+                    if (t == "filter" || t == "effect" || t == "beauty_effect" ||
+                        t == "background" || t == "game" || t == "avatar") ftype = t
                     json.optString("displayName").takeIf { it.isNotBlank() }?.let { display = it }
                     json.optString("description").takeIf { it.isNotBlank() }?.let { desc = it }
                     if (json.has("preview")) hasPrev = true

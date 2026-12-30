@@ -170,6 +170,22 @@ segmentation model runs on its own native thread; the first coloured frame
 appears once it has warmed up. `NosmaiActiveEffects.hasHairColoring` mirrors
 `isHairColoringActive()`. An older iOS binary reports `UNSUPPORTED_SDK_VERSION`.
 
+## Cloud avatars
+
+After initialization, request the first page of avatars with the existing
+cloud API.
+
+```dart
+final avatars = await NosmaiFlutter.instance.getCloudFilters(
+  filterType: NosmaiCloudFilterType.avatars,
+  page: 1,
+);
+```
+
+Use `filter.isAvatar` to identify an avatar in a mixed list. Download it using
+`filter.cloudIdentifier` and pass the downloaded path to `applyEffect`. The
+cloud category is `avatars` and the package type is `avatar`.
+
 ## Getting started
 
 Add `nosmai_effects_sdk` to your Flutter application and follow the official

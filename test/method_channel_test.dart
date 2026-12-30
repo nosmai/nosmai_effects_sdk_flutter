@@ -161,6 +161,57 @@ void main() {
     );
   });
 
+  test('avatar queries use one category and preserve paging', () async {
+    final calls = <MethodCall>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call);
+      return <String, dynamic>{'filters': <dynamic>[], 'pagination': null};
+    });
+
+    await platform.getCloudFiltersWithOptions(
+      filterType: NosmaiCloudFilterType.avatars,
+      page: 2,
+      limit: 12,
+      fetchAllPages: false,
+    );
+    expect(calls.single.method, 'getCloudFilters');
+    expect(calls.single.arguments, {
+      'filterType': 'avatars',
+      'version': '2.0.0',
+      'page': 2,
+      'limit': 12,
+      'fetchAllPages': false,
+    });
+  });
+
+  test('avatar metadata keeps its package type and AR slot', () {
+    for (final fields in [
+      {'filterType': 'avatars'},
+      {'filterType': 'avatar'},
+      {'filterCategory': 'avatars'},
+    ]) {
+      final avatar = NosmaiFilter.fromMap({
+        'id': 'catalog-record',
+        'filterId': 'avatar-package',
+        'type': 'cloud',
+        ...fields,
+      });
+      expect(avatar.cloudIdentifier, 'avatar-package');
+      expect(avatar.isAvatar, isTrue);
+      expect(avatar.isEffect, isFalse);
+      expect(avatar.sourceType, NosmaiFilterSourceType.avatar);
+      expect(avatar.localFilterType, NosmaiLocalFilterType.avatar);
+      expect(avatar.toMap()['filterType'], 'avatar');
+      final state = NosmaiActiveEffects.fromMap({
+        'activeEffectPath': '/avatars/demo.nosmai',
+        'activeEffectInfo': avatar.toMap(),
+      });
+      expect(state.hasActiveAvatar, isTrue);
+      expect(state.hasEffect, isFalse);
+      expect(state.isArSlotOccupied, isTrue);
+    }
+  });
+
   test('game model keeps the game package type', () {
     final game = NosmaiFilter.fromMap({
       'id': 'fruit-catcher',
