@@ -23,7 +23,7 @@ allprojects {
 
 apply plugin: "com.android.library"
 
-def nosmaiSdkVersion = "3.0.8"
+def nosmaiSdkVersion = "3.0.9-beta.1"
 apply plugin: "kotlin-android"
 
 android {
@@ -70,7 +70,7 @@ android {
     }
 
     dependencies {
-        // Resolve the verified production SDK from the official GitHub release.
+        // Resolve the native SDK from the official GitHub release.
         // (During local SDK development the same coordinate can be served from a
         // local folder instead — see the repository block at the bottom.)
         implementation("com.nosmai:nosmai-sdk:${nosmaiSdkVersion}@aar")

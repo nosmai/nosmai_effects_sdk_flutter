@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.4-beta.1
+
+- Updated the Android and iOS SDKs to `3.0.9-beta.1`. Supported effects can track up to four faces, swap faces in the same view, and respond to two-hand gestures.
+- Added camera zoom control on Android and iOS with `NosmaiFlutter.instance.setCameraZoom(factor)`.
+- Added support for avatars in the cloud filter catalog.
+- Fixed an iOS preview startup issue and prevented flash-mode reads from blocking the preview.
+
 ## 2.0.3
 
 - Updated the Android and iOS SDKs to `3.0.8`. On iOS, add the [tagged native podspec](https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.8/NosmaiCameraSDK.podspec) to your Podfile.

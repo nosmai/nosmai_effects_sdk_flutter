@@ -1,6 +1,6 @@
 # Nosmai Effects SDK Flutter Example
 
-This application demonstrates the production Flutter plugin flow on Android
+This application demonstrates the Flutter plugin on Android
 and iOS, including camera preview, photo and video capture, cloud filters,
 backgrounds, interactive games, beauty controls, and camera switching. It
 intentionally ships without local `.nosmai` filter binaries.
@@ -17,7 +17,7 @@ The iOS simulator is not supported. Use a physical ARM64 iOS device.
 
 ## Native SDK Setup
 
-The example uses native SDK `3.0.8` for both platforms. Android downloads the
+The example uses native SDK `3.0.9-beta.1` for both platforms. Android downloads the
 AAR through Gradle. The iOS Podfile points CocoaPods to the tagged podspec.
 See the [Flutter installation instructions](../README.md#installation).
 

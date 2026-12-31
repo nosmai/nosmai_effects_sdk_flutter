@@ -34,7 +34,7 @@ target 'Runner' do
   if ENV['NOSMAI_SDK_LOCAL_PODSPEC_DIR']
     pod 'NosmaiCameraSDK', :path => ENV['NOSMAI_SDK_LOCAL_PODSPEC_DIR']
   else
-    pod 'NosmaiCameraSDK', :podspec => 'https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.8/NosmaiCameraSDK.podspec'
+    pod 'NosmaiCameraSDK', :podspec => 'https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.9-beta.1/NosmaiCameraSDK.podspec'
   end
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
