@@ -20,16 +20,16 @@ dependencies:
       ref: beta/2.0.4-beta.1
 ```
 
-Android downloads the native SDK automatically. For iOS, add the tagged native
-podspec inside `target 'Runner' do` in `ios/Podfile`, before
-`flutter_install_all_ios_pods`. Replace any existing `NosmaiCameraSDK` entry.
+Android downloads the native SDK automatically. For iOS, add the podspec that comes with this package inside
+`target 'Runner' do` in `ios/Podfile`, after `flutter_install_all_ios_pods`. Replace any existing
+`NosmaiCameraSDK` entry.
 
 ```ruby
-pod 'NosmaiCameraSDK', :podspec => 'https://raw.githubusercontent.com/nosmai/nosmai_effects_sdk_ios/v3.0.9-beta.1/NosmaiCameraSDK.podspec'
+pod 'NosmaiCameraSDK', :podspec => '.symlinks/plugins/nosmai_effects_sdk/ios/NosmaiCameraSDK.podspec'
 ```
 
-Run `pod install` from `ios/`. If your app already locks an older native SDK,
-run `pod update NosmaiCameraSDK nosmai_effects_sdk` there.
+Run `pod install` from `ios/`. The line stays the same for every version. After an update of this package, run
+`pod update NosmaiCameraSDK` there.
 
 ## Managed cloud previews
 

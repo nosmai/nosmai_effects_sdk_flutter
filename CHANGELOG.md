@@ -7,6 +7,7 @@
 - Added `NosmaiFlutter.initialization`: true after a successful `initialize`, false after a failed one.
 - Android: `initialize` returns false on a device whose processor the SDK does not support, in place of ending the app.
 - iOS: `onLicenseStatusChanged` arrives before `initialize` returns, as on Android.
+- iOS: the package contains the podspec of the native SDK, so the Podfile entry is the same for every version: `pod 'NosmaiCameraSDK', :podspec => '.symlinks/plugins/nosmai_effects_sdk/ios/NosmaiCameraSDK.podspec'`. Place it after `flutter_install_all_ios_pods`. The entry with the tagged URL still works.
 - The ready-made camera screen of `nosmai_effects_ui_kit` runs on this package.
 
 ## 2.0.4-beta.1
