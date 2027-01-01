@@ -10,14 +10,14 @@ Follow the [Flutter installation guide](https://nosmai.com/docs/effects/installa
 
 ## Installation
 
-Pin the beta Git tag in your app’s `pubspec.yaml`, then run `flutter pub get`.
+Use the beta branch in your app’s `pubspec.yaml`, then run `flutter pub get`.
 
 ```yaml
 dependencies:
   nosmai_effects_sdk:
     git:
       url: https://github.com/nosmai/nosmai_effects_sdk_flutter.git
-      ref: v2.0.4-beta.1
+      ref: beta/2.0.4-beta.1
 ```
 
 Android downloads the native SDK automatically. For iOS, add the tagged native
@@ -265,7 +265,7 @@ could otherwise stop a newly-created preview.
 
 ## Native SDK distribution
 
-Flutter `2.0.4-beta.1` uses native SDK `3.0.9-beta.1` on both platforms. Gradle resolves
+Flutter `2.1.0-beta.1` uses native SDK `3.0.9-beta.1` on both platforms. Gradle resolves
 the AAR from the [Android release](https://github.com/nosmai/nosmai_effects_sdk_android/releases/tag/v3.0.9-beta.1).
 CocoaPods installs the framework from the [iOS release](https://github.com/nosmai/nosmai_effects_sdk_ios/releases/tag/v3.0.9-beta.1)
 using the Podfile entry above.

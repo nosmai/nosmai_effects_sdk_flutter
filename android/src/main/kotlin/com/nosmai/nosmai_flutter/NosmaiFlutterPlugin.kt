@@ -788,6 +788,7 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
                 }
             }
             "initWithLicense" -> handleInitWithLicense(call, result)
+            "getNativeSdkVersion" -> result.success(try { NosmaiSDK.getVersion() } catch (_: Throwable) { null })
             "createTexture", "createPreviewTexture" -> handleCreateTexture(call, result)
             "setRenderSurface" -> handleSetRenderSurface(call, result)
             "clearRenderSurface" -> handleClearRenderSurface(call, result)
@@ -1301,7 +1302,8 @@ class NosmaiFlutterPlugin : FlutterPlugin, MethodCallHandler, ActivityAware, Plu
             licenseListener = listener
             mainHandler.postDelayed(verificationTimeout, 60_000)
             NosmaiSDK.addLicenseStatusListener(listener)
-        } catch (error: Exception) {
+        } catch (error: Throwable) {
+            // Also a missing native library, for example on an x86 emulator. It must not end the app.
             NosmaiLog.e(TAG, "SDK initialization failed", error)
             endLicenseSession(shutdown = true)
         }

@@ -242,6 +242,19 @@ enum NosmaiTorchMode { off, on, auto }
 /// License status enumeration
 enum NosmaiLicenseStatus { valid, expired, invalid }
 
+/// What is known about the license key given to `NosmaiFlutter.initialize`.
+enum NosmaiLicenseCheck {
+  /// The key is valid for this app.
+  valid,
+
+  /// The key is wrong, expired, or belongs to another app.
+  rejected,
+
+  /// There is no answer, for example without internet, or `initialize` was not
+  /// called.
+  unverified,
+}
+
 /// Background segmentation mode enumeration
 enum NosmaiBackgroundSegmentationMode { color, image, video }
 

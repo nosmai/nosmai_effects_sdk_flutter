@@ -132,4 +132,68 @@ void main() {
       expect(calls, ['reporting=false', 'init', 'reporting=true']);
     },
   );
+
+  group('checkLicense', () {
+    void answer({required bool valid, String? status}) {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method != 'initWithLicense') return null;
+        if (status != null) {
+          await messenger.handlePlatformMessage(
+            channel.name,
+            channel.codec.encodeMethodCall(
+                MethodCall('onLicenseStatusChanged', {'status': status})),
+            (_) {},
+          );
+        }
+        return valid;
+      });
+    }
+
+    test('is unverified before initialize', () async {
+      expect(await NosmaiFlutter.checkLicense(), NosmaiLicenseCheck.unverified);
+    });
+
+    test('waits for an initialize that the app did not await', () async {
+      answer(valid: true, status: 'valid');
+      final start = NosmaiFlutter.initialize('test-A');
+      expect(await NosmaiFlutter.checkLicense(), NosmaiLicenseCheck.valid);
+      expect(await start, isTrue);
+    });
+
+    test('tells a refused key from a missing answer', () async {
+      for (final status in ['invalid', 'expired']) {
+        answer(valid: false, status: status);
+        expect(await NosmaiFlutter.initialize('test-A'), isFalse);
+        expect(await NosmaiFlutter.checkLicense(), NosmaiLicenseCheck.rejected);
+      }
+      // A new attempt forgets the earlier refusal.
+      answer(valid: false);
+      expect(await NosmaiFlutter.initialize('test-A'), isFalse);
+      expect(await NosmaiFlutter.checkLicense(), NosmaiLicenseCheck.unverified);
+    });
+
+    test('is forgotten with cleanup and dispose', () async {
+      answer(valid: false, status: 'invalid');
+      for (final reset in [
+        NosmaiFlutter.instance.cleanup,
+        () async => NosmaiFlutter.instance.dispose(),
+      ]) {
+        expect(await NosmaiFlutter.initialize('test-A'), isFalse);
+        await reset();
+        expect(await NosmaiFlutter.checkLicense(), NosmaiLicenseCheck.unverified);
+      }
+    });
+
+    test('a licence refused later is rejected', () async {
+      answer(valid: true);
+      expect(await NosmaiFlutter.initialize('test-A'), isTrue);
+      await messenger.handlePlatformMessage(
+        channel.name,
+        channel.codec.encodeMethodCall(const MethodCall(
+            'onLicenseStatusChanged', {'status': 'expired'})),
+        (_) {},
+      );
+      expect(await NosmaiFlutter.checkLicense(), NosmaiLicenseCheck.rejected);
+    });
+  });
 }

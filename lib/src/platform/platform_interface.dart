@@ -36,6 +36,11 @@ abstract class NosmaiFlutterPlatform extends PlatformInterface {
     throw UnimplementedError('initWithLicense() has not been implemented.');
   }
 
+  /// The version of the native SDK in the app
+  Future<String?> getNativeSdkVersion() {
+    throw UnimplementedError('getNativeSdkVersion() has not been implemented.');
+  }
+
   /// Configure camera with position and session preset
   Future<void> configureCamera({
     required NosmaiCameraPosition position,

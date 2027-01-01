@@ -60,11 +60,18 @@ class NosmaiFlutter {
   /// Whether the SDK has been initialized
   bool _isInitialized = false;
   String? _licenseScope;
+
+  /// The last answer about the key given to [initialize].
+  NosmaiLicenseStatus? _lastLicenseStatus;
   int _disposeGeneration = 0;
   Future<void> _lifecycle = Future<void>.value();
+  int _queuedLifecycleSteps = 0;
 
   Future<T> _queueLifecycle<T>(Future<T> Function() action) {
-    final result = _lifecycle.then((_) => action());
+    _queuedLifecycleSteps++;
+    final result = _lifecycle
+        .then((_) => action())
+        .whenComplete(() => _queuedLifecycleSteps--);
     _lifecycle = result.then<void>((_) {}, onError: (Object _, StackTrace __) {});
     return result;
   }
@@ -180,6 +187,38 @@ class NosmaiFlutter {
     });
   }
 
+  /// Completes when an [initialize] call in progress has finished, and at once
+  /// when none is running. It never throws. Packages that open their own camera
+  /// on this SDK wait for it, so an app does not need to await [initialize].
+  static Future<void> whenInitializationSettled() =>
+      instance._queuedLifecycleSteps == 0
+          ? Future<void>.value()
+          : instance._lifecycle;
+
+  /// The result of the last [initialize]: true once the SDK is ready, false when
+  /// it failed or the license was refused later, and null before the first call
+  /// and after [cleanup].
+  static ValueListenable<bool?> get initialization => _cameraInitialization;
+
+  /// Waits for an [initialize] call in progress and tells what is known about
+  /// its license key. Use it to explain why [initialize] returned false.
+  static Future<NosmaiLicenseCheck> checkLicense() async {
+    await whenInitializationSettled();
+    if (instance._isInitialized) return NosmaiLicenseCheck.valid;
+    switch (instance._lastLicenseStatus) {
+      case NosmaiLicenseStatus.expired:
+      case NosmaiLicenseStatus.invalid:
+        return NosmaiLicenseCheck.rejected;
+      case NosmaiLicenseStatus.valid:
+      case null:
+        return NosmaiLicenseCheck.unverified;
+    }
+  }
+
+  /// The version of the native Nosmai Effects SDK in the app.
+  static Future<String?> nativeSdkVersion() =>
+      NosmaiFlutterPlatform.instance.getNativeSdkVersion();
+
   Future<bool> _initialize(String licenseKey, int generation) async {
     if (generation != _disposeGeneration || licenseKey.trim().isEmpty) {
       return false;
@@ -204,6 +243,7 @@ class NosmaiFlutter {
     if (_licenseScope != null && _licenseScope != scope) return false;
     if (_isInitialized) return true;
 
+    _lastLicenseStatus = null;
     try {
       final success = await _trackOperation(
           NosmaiFlutterPlatform.instance.initWithLicense(licenseKey));
@@ -986,6 +1026,7 @@ class NosmaiFlutter {
       }
 
       _licenseScope = null;
+      _lastLicenseStatus = null;
       _isInitialized = false;
       _isProcessing = false;
       _isRecording = false;
@@ -2761,6 +2802,7 @@ class NosmaiFlutter {
     }
 
     _licenseScope = null;
+    _lastLicenseStatus = null;
     _isInitialized = false;
     _isProcessing = false;
     _isRecording = false;
@@ -2895,6 +2937,7 @@ abstract final class NosmaiNativeEvents {
   static void licenseStatus(NosmaiLicenseStatus status) {
     final inst = NosmaiFlutter.instance;
     if (inst._isDisposed) return;
+    inst._lastLicenseStatus = status;
     if (status != NosmaiLicenseStatus.valid) {
       if (inst._isInitialized) _cameraInitialization.value = false;
       inst._isInitialized = false;

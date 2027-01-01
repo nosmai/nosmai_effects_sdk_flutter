@@ -168,6 +168,9 @@
     [NosmaiSDK setPerformanceReportingEnabled:enabled.boolValue];
     result(nil);
   }
+  else if ([@"getNativeSdkVersion" isEqualToString:method]) {
+    result([NosmaiCore shared].version);
+  }
   else if ([@"initWithLicense" isEqualToString:method]) {
     [self handleInitWithLicense:call result:result];
   }
@@ -4328,12 +4331,13 @@
         // A queued notification can precede cleanup and reinitialization.
         BOOL validNow = [[NosmaiCore shared] isLicenseValid];
         if (validNow != isValid) return;
+        // The status goes first, as on Android, so it is known when initialize returns.
+        [self.channel invokeMethod:@"onLicenseStatusChanged" arguments:@{@"status": statusString}];
         if (self.pendingInitialization) {
           [self finishLicenseVerification:validNow error:nil];
         } else {
           self.isInitialized = validNow;
         }
-        [self.channel invokeMethod:@"onLicenseStatusChanged" arguments:@{@"status": statusString}];
       });
     }
   } @catch (NSException *exception) {}

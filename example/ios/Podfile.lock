@@ -1,6 +1,6 @@
 PODS:
   - Flutter (1.0.0)
-  - nosmai_effects_sdk (2.0.4-beta.1):
+  - nosmai_effects_sdk (2.1.0-beta.1):
     - Flutter
     - NosmaiCameraSDK (= 3.0.9-beta.1)
   - NosmaiCameraSDK (3.0.9-beta.1)
@@ -25,7 +25,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Flutter: cabc95a1d2626b1b06e7179b784ebcf0c0cde467
-  nosmai_effects_sdk: 68dbab9adb9b4ebb20ab44782ececf5022eccaff
+  nosmai_effects_sdk: f7b8d7629d6d80794bff9ce862a28bd2c9426028
   NosmaiCameraSDK: 8f5e5b793ea1cfedbe24181c565ca6d6f75e13a8
   permission_handler_apple: 4ed2196e43d0651e8ff7ca3483a069d469701f2d
 

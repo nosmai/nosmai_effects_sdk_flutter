@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.1.0-beta.1
+
+- Added `NosmaiFlutter.checkLicense()`: tells whether the license key is `valid`, `rejected` or `unverified`, for example when `initialize` returned false.
+- Added `NosmaiFlutter.whenInitializationSettled()` and `NosmaiFlutter.nativeSdkVersion()`.
+- Added `NosmaiFlutter.initialization`: true after a successful `initialize`, false after a failed one.
+- Android: `initialize` returns false on a device whose processor the SDK does not support, in place of ending the app.
+- iOS: `onLicenseStatusChanged` arrives before `initialize` returns, as on Android.
+- The ready-made camera screen of `nosmai_effects_ui_kit` runs on this package.
+
 ## 2.0.4-beta.1
 
 - Updated the Android and iOS SDKs to `3.0.9-beta.1`. Supported effects can track up to four faces, swap faces in the same view, and respond to two-hand gestures.

@@ -283,6 +283,10 @@ class MethodChannelNosmaiFlutter extends NosmaiFlutterPlatform {
   }
 
   @override
+  Future<String?> getNativeSdkVersion() =>
+      methodChannel.invokeMethod<String>('getNativeSdkVersion');
+
+  @override
   Future<void> configureCamera({
     required NosmaiCameraPosition position,
     String? sessionPreset,
